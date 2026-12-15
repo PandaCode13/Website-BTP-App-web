@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, HardHat, LoaderCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuthRecovery } from "../../Components/AuthRecoveryProvider";
 import styles from "./Page.module.css";
 
@@ -31,6 +32,7 @@ function detailFromResponse(payload: unknown): string {
 }
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -49,7 +51,12 @@ export default function LoginPage() {
         if (!response.ok) return null;
         return (await response.json()) as SessionUser;
       })
-      .then((session) => { if (active) setUser(session); })
+      .then((session) => {
+        if (active && session) {
+          setUser(session);
+          router.replace("/dashboard");
+        }
+      })
       .catch(() => { if (active) setError("Impossible de joindre le serveur de connexion."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -70,6 +77,7 @@ export default function LoginPage() {
       setUser(payload as SessionUser);
       setPassword("");
       setPasswordResetDone(false);
+      router.replace("/dashboard");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "La connexion a échoué. Réessayez.");
     } finally {

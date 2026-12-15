@@ -1,0 +1,4 @@
+.panel { padding: clamp(21px, 3vw, 30px); background: #fff; border: 1px solid #e6ece8; border-radius: 16px; box-shadow: 0 9px 28px rgb(26 54 38 / 4%); }
+.badge { display: inline-flex; padding: 6px 9px; color: #557261; background: #edf5ef; border-radius: 99px; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
+.panel h2 { margin: 17px 0 6px; color: #26372d; font-size: 16px; }
+.panel p { max-width: 620px; margin: 0; color: #748078; font-size: 13px; line-height: 1.65; }
