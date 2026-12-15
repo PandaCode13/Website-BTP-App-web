@@ -1,0 +1,29 @@
+.dashboard { display: grid; gap: 29px; }
+.welcome { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 190px; padding: clamp(24px, 4vw, 39px); overflow: hidden; color: #fff; background: linear-gradient(115deg, #173f30 0%, #226244 58%, #2f8257 100%); border-radius: 18px; box-shadow: 0 16px 38px rgb(26 72 47 / 15%); }
+.welcome > div:first-child { position: relative; z-index: 1; }
+.eyebrow { color: #c1e0cc; font-size: 11px; font-weight: 700; letter-spacing: .45px; }
+.welcome h1 { margin: 15px 0 9px; font-size: clamp(27px, 4vw, 38px); letter-spacing: -1.4px; }
+.welcome p { max-width: 610px; margin: 0; color: #e0eee5; font-size: 14px; line-height: 1.65; }
+.welcomeMark { display: grid; flex: 0 0 auto; width: 76px; height: 76px; place-items: center; color: #d3ebdc; background: rgb(255 255 255 / 10%); border: 1px solid rgb(255 255 255 / 18%); border-radius: 22px; }
+.section { display: grid; gap: 17px; }
+.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.sectionEyebrow { color: #819087; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.sectionHeading h2 { margin: 6px 0 0; color: #1d2c23; font-size: 19px; letter-spacing: -.4px; }
+.roleTag { padding: 6px 10px; color: #38644a; background: #eaf3ed; border-radius: 99px; font-size: 10px; font-weight: 700; }
+.shortcutGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shortcut { display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 82px; padding: 15px; color: inherit; background: #fff; border: 1px solid #e6ece8; border-radius: 13px; text-decoration: none; transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+.shortcut:hover { transform: translateY(-1px); border-color: #b7d3c1; box-shadow: 0 8px 19px rgb(31 77 48 / 6%); }
+.shortcutIcon, .overviewIcon { display: grid; flex: 0 0 auto; place-items: center; color: #28744c; background: #edf5ef; border-radius: 10px; }
+.shortcutIcon { width: 41px; height: 41px; }
+.shortcutText { display: grid; min-width: 0; gap: 5px; }
+.shortcutText strong { color: #26372d; font-size: 13px; }
+.shortcutText span { overflow: hidden; color: #7a867e; font-size: 11px; line-height: 1.45; text-overflow: ellipsis; }
+.shortcutArrow { flex: 0 0 auto; margin-left: auto; color: #8ca193; }
+.overviewGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.overviewCard { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 13px; min-height: 132px; padding: 19px; background: #fff; border: 1px solid #e6ece8; border-radius: 13px; }
+.overviewIcon { width: 38px; height: 38px; }
+.overviewText h2 { margin: 2px 0 6px; color: #26372d; font-size: 13px; }
+.overviewText p { margin: 0; color: #7a867e; font-size: 11px; line-height: 1.55; }
+.pendingTag { grid-column: 2; width: fit-content; padding: 5px 8px; color: #66776c; background: #f3f6f3; border-radius: 99px; font-size: 9px; font-weight: 700; }
+@media (max-width: 700px) { .welcome { min-height: 165px; } .welcomeMark { width: 54px; height: 54px; border-radius: 16px; } .shortcutGrid, .overviewGrid { grid-template-columns: 1fr; } }
+@media (max-width: 440px) { .welcomeMark { display: none; } .roleTag { max-width: 42%; text-align: center; } }
