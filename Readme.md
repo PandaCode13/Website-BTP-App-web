@@ -46,6 +46,38 @@ Le cahier des charges complet est disponible dans [`Cahier_des_charges_Plateform
 - Python et `pip`
 - Node.js et `npm`
 
+## Démarrage avec Docker Compose
+
+Depuis la racine du dépôt, crée `backend/.env` à partir de l’exemple si nécessaire, puis définis `SECRET_KEY` avec une valeur générée par Python :
+
+```powershell
+if (-not (Test-Path .\backend\.env)) { Copy-Item .\backend\.env.example .\backend\.env }
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Colle la valeur affichée dans `backend/.env`, puis construis et démarre les services :
+
+```powershell
+docker compose up -d db mailpit
+docker compose build backend frontend
+docker compose run --rm backend alembic upgrade head
+docker compose run --rm backend python -m app.seed_initial_users
+docker compose up -d backend frontend
+```
+
+Le script de seed demande un mot de passe confirmé pour chaque compte démo. Les services sont ensuite accessibles ici :
+
+- Frontend : <http://localhost:3000>
+- API : <http://localhost:8001> (documentation : <http://localhost:8001/docs>)
+- Mailpit : <http://localhost:8025>
+- PostgreSQL depuis l’hôte : `localhost:5433`
+
+Les conteneurs communiquent entre eux sur le réseau Docker : le frontend appelle `http://backend:8000` et l’API joint PostgreSQL sous le nom `db`. Pour arrêter les services sans supprimer les données PostgreSQL :
+
+```powershell
+docker compose down
+```
+
 ## Installation locale (Windows / PowerShell)
 
 Les commandes suivantes sont à lancer depuis la racine du dépôt.
