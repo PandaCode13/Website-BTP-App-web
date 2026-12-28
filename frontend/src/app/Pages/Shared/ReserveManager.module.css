@@ -26,7 +26,6 @@
 .a_valider { color: #684897; background: #f1eafb; }
 .levee { color: #36704a; background: #e8f4eb; }
 .comment { margin: 4px 0 0; color: #435248; font-size: 0.8125rem; }
-.photo { width: fit-content; color: #087c71; font-size: 0.75rem; }
 .empty { margin: 0; color: #718078; font-size: 0.875rem; }
 .error { margin: 0; padding: 10px 12px; color: #a13b36; background: #fff1ef; border-radius: 8px; font-size: 0.875rem; }
 @media (max-width: 600px) { .form { grid-template-columns: 1fr; } .wide, .submit { grid-column: auto; } .row { flex-direction: column; } }

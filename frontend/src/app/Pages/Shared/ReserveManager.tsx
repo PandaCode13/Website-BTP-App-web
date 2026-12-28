@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Building2, CalendarDays, ClipboardList, MapPin, Plus, UserRound } from "lucide-react";
+import { PhotoGroup, PhotoPicker, type ReservePhoto } from "./ReservePhotos";
 import styles from "./ReserveManager.module.css";
 
 type Company = { id: string; name: string };
@@ -15,7 +16,8 @@ type Reserve = {
   supervisor: string;
   due_date: string | null;
   status: string;
-  updates: { id: string; comment: string | null; author: string; created_at: string; photos: { id: string; original_name: string; url: string }[] }[];
+  updates: { id: string; comment: string | null; author: string; created_at: string }[];
+  photos: ReservePhoto[];
 };
 
 const labels: Record<string, string> = { a_traiter: "À traiter", en_cours: "En cours", a_valider: "À valider", levee: "Levée" };
@@ -35,6 +37,7 @@ export default function ReserveManager({ title, description }: { title: string; 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [organizationId, setOrganizationId] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
   const [form, setForm] = useState({ title: "", chantier: "", location: "", supervisor: "", due_date: "" });
 
   useEffect(() => {
@@ -56,17 +59,22 @@ export default function ReserveManager({ title, description }: { title: string; 
 
   async function createReserve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!photos.length) {
+      setError("Ajoutez au moins une photo du défaut.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/reserves", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, due_date: form.due_date || null, organization_id: organizationId }),
-      });
+      const body = new FormData();
+      body.set("organization_id", organizationId);
+      Object.entries(form).forEach(([name, value]) => { if (value) body.set(name, value); });
+      photos.forEach((photo) => body.append("photos", photo));
+      const response = await fetch("/api/reserves", { method: "POST", body });
       if (!response.ok) throw new Error(await responseError(response));
       const reserve = await response.json() as Reserve;
       setReserves((current) => [reserve, ...current]);
+      setPhotos([]);
       setForm({ title: "", chantier: "", location: "", supervisor: "", due_date: "" });
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Impossible de créer la réserve.");
@@ -82,6 +90,7 @@ export default function ReserveManager({ title, description }: { title: string; 
       <section className={styles.panel}>
         <div className={styles.panelHeading}><span className={styles.icon}><Plus size={18} /></span><div><h3>Créer une réserve</h3><p>Elle sera enregistrée et visible par l’entreprise intervenante sélectionnée.</p></div></div>
         {companies.length ? <form className={styles.form} onSubmit={createReserve}>
+          <div className={styles.wide}><PhotoPicker key={reserves.length} label="Photos du défaut (obligatoire)" photos={photos} onChange={(next) => { setPhotos(next); setError(""); }} disabled={saving} /></div>
           <label className={styles.wide}><span><Building2 size={15} />Entreprise intervenante</span><select required value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>{companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}</select></label>
           <label className={styles.wide}><span><ClipboardList size={15} />Description de la réserve</span><input required minLength={3} maxLength={240} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex. Reprendre le joint autour de la baignoire" /></label>
           <label><span><Building2 size={15} />Chantier</span><input required value={form.chantier} onChange={(event) => setForm({ ...form, chantier: event.target.value })} /></label>
@@ -93,7 +102,7 @@ export default function ReserveManager({ title, description }: { title: string; 
       </section>
       <section className={styles.panel}>
         <div className={styles.panelHeading}><span className={styles.icon}><ClipboardList size={18} /></span><div><h3>Réserves enregistrées</h3><p>{reserves.length} réserve(s) en base de données</p></div></div>
-        {loading ? <p className={styles.empty}>Chargement…</p> : reserves.length ? <div className={styles.rows}>{reserves.map((reserve) => <article className={styles.row} key={reserve.id}><div><strong>{reserve.title}</strong><span>{reserve.chantier} · {reserve.location}</span><small>{reserve.organization_name} · {reserve.supervisor}</small>{reserve.updates.map((update) => update.comment && <p className={styles.comment} key={update.id}>{update.author} : {update.comment}</p>)}{reserve.updates.flatMap((update) => update.photos).map((photo) => <a className={styles.photo} href={photo.url} target="_blank" rel="noreferrer" key={photo.id}>{photo.original_name}</a>)}</div><span className={`${styles.status} ${styles[reserve.status] ?? ""}`}>{labels[reserve.status] ?? reserve.status}</span></article>)}</div> : <p className={styles.empty}>Aucune réserve n’a encore été créée.</p>}
+        {loading ? <p className={styles.empty}>Chargement…</p> : reserves.length ? <div className={styles.rows}>{reserves.map((reserve) => <article className={styles.row} key={reserve.id}><div><strong>{reserve.title}</strong><span>{reserve.chantier} · {reserve.location}</span><small>{reserve.organization_name} · {reserve.supervisor}</small>{reserve.updates.map((update) => update.comment && <p className={styles.comment} key={update.id}>{update.author} : {update.comment}</p>)}<PhotoGroup photos={reserve.photos} /></div><span className={`${styles.status} ${styles[reserve.status] ?? ""}`}>{labels[reserve.status] ?? reserve.status}</span></article>)}</div> : <p className={styles.empty}>Aucune réserve n’a encore été créée.</p>}
       </section>
     </div>
   );

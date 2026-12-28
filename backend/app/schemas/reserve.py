@@ -1,22 +1,15 @@
 from datetime import date, datetime
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
-
-
-class ReserveCreate(BaseModel):
-    organization_id: UUID
-    title: str = Field(min_length=3, max_length=240)
-    chantier: str = Field(min_length=2, max_length=180)
-    location: str = Field(min_length=2, max_length=240)
-    supervisor: str = Field(min_length=2, max_length=180)
-    due_date: date | None = None
+from pydantic import BaseModel, ConfigDict
 
 
 class ReservePhotoResponse(BaseModel):
     id: UUID
     original_name: str
     content_type: str
+    phase: Literal["avant", "apres"]
     url: str
     created_at: datetime
 

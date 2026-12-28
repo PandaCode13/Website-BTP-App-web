@@ -1,0 +1,17 @@
+.picker { display: grid; justify-items: start; gap: 8px; }
+.picker .label { color: #425348; font-size: 0.8125rem; font-weight: 700; }
+.picker .button { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; color: #087b70; background: #fff; border: 1px solid #bcd8cc; border-radius: 8px; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.picker .button:hover { background: #f1f8f5; }
+.picker .button:focus-within { outline: 2px solid #087f73; outline-offset: 2px; }
+.picker .button input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.picker .blocked { opacity: .6; cursor: not-allowed; }
+.files { display: flex; flex-wrap: wrap; gap: 7px; max-width: 100%; margin: 0; padding: 0; list-style: none; }
+.files li { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding-left: 10px; color: #34443a; background: #edf5ef; border-radius: 7px; font-size: 0.8125rem; }
+.files span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files button { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; color: #5e6f64; background: none; border: 0; cursor: pointer; }
+.helper { color: #68766d; font-size: 0.75rem; }
+.message { color: #a13b36; font-size: 0.8125rem; }
+.groups { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 10px; }
+.group h4 { margin: 0 0 6px; color: #425348; font-size: 0.75rem; font-weight: 700; }
+.thumbnails { display: flex; flex-wrap: wrap; gap: 8px; }
+.thumbnails img { display: block; width: 96px; height: 74px; object-fit: cover; background: #e7eeea; border: 1px solid #dce5df; border-radius: 6px; }

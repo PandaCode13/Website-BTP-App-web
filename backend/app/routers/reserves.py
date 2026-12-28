@@ -1,9 +1,11 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Annotated, NamedTuple
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
+from pydantic import StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -11,10 +13,10 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.models import Organization, Reserve, ReservePhoto, ReserveUpdate, User, UserRole
 from app.routers.auth import get_current_user
-from app.schemas.reserve import ReserveCreate, ReservePhotoResponse, ReserveResponse, ReserveUpdateResponse
+from app.schemas.reserve import ReservePhotoResponse, ReserveResponse, ReserveUpdateResponse
 
 router = APIRouter(prefix="/reserves", tags=["Réserves"])
-MAX_PHOTOS_PER_UPDATE = 5
+MAX_PHOTOS_PER_SUBMISSION = 5
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 IMAGE_TYPES = {
     "image/jpeg": ".jpg",
@@ -25,12 +27,70 @@ IMAGE_TYPES = {
 CREATE_ROLES = {UserRole.ADMIN, UserRole.CONDUCTEUR_TRAVAUX, UserRole.MAITRE_OEUVRE}
 
 
+class PhotoPayload(NamedTuple):
+    data: bytes
+    content_type: str
+    original_name: str
+
+
+async def _read_photos(photos: list[UploadFile] | None) -> list[PhotoPayload]:
+    uploaded = photos or []
+    if len(uploaded) > MAX_PHOTOS_PER_SUBMISSION:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Vous pouvez joindre au maximum cinq photos par envoi.")
+
+    payloads: list[PhotoPayload] = []
+    for photo in uploaded:
+        content_type = (photo.content_type or "").lower()
+        if content_type not in IMAGE_TYPES:
+            raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Formats acceptés : JPG, PNG et WEBP.")
+        data = await photo.read(MAX_PHOTO_BYTES + 1)
+        if len(data) > MAX_PHOTO_BYTES:
+            raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Chaque photo doit faire 10 Mo maximum.")
+        if data:
+            payloads.append(PhotoPayload(data, content_type, Path(photo.filename or "photo").name[:255]))
+    return payloads
+
+
+def _commit_with_photos(
+    db: Session,
+    payloads: list[PhotoPayload],
+    reserve_id: UUID,
+    user_id: UUID,
+    update_id: UUID | None = None,
+) -> None:
+    """Écrit les photos puis valide la transaction ; en cas d'échec, annule les deux."""
+    stored_paths: list[Path] = []
+    try:
+        settings.upload_dir.mkdir(parents=True, exist_ok=True)
+        for payload in payloads:
+            storage_name = f"{uuid4().hex}{IMAGE_TYPES[payload.content_type]}"
+            stored_path = settings.upload_dir / storage_name
+            stored_paths.append(stored_path)
+            stored_path.write_bytes(payload.data)
+            db.add(
+                ReservePhoto(
+                    reserve_id=reserve_id,
+                    update_id=update_id,
+                    uploaded_by_id=user_id,
+                    original_name=payload.original_name,
+                    content_type=payload.content_type,
+                    storage_name=storage_name,
+                )
+            )
+        db.commit()
+    except Exception:
+        db.rollback()
+        for stored_path in stored_paths:
+            stored_path.unlink(missing_ok=True)
+        raise
+
+
 def _reserve_query():
     return select(Reserve).options(
         selectinload(Reserve.organization),
         selectinload(Reserve.updates).selectinload(ReserveUpdate.user),
         selectinload(Reserve.photos),
-    )
+    ).execution_options(populate_existing=True)  # Relit les suivis et photos après un ajout.
 
 
 def _photo_response(photo: ReservePhoto) -> ReservePhotoResponse:
@@ -38,6 +98,8 @@ def _photo_response(photo: ReservePhoto) -> ReservePhotoResponse:
         id=photo.id,
         original_name=photo.original_name,
         content_type=photo.content_type,
+        # Une photo sans suivi associé a été prise à la création de la réserve.
+        phase="avant" if photo.update_id is None else "apres",
         url=f"/api/reserves/{photo.reserve_id}/photos/{photo.id}",
         created_at=photo.created_at,
     )
@@ -109,29 +171,38 @@ def list_intervening_organizations(
 
 
 @router.post("", response_model=ReserveResponse, status_code=status.HTTP_201_CREATED)
-def create_reserve(
-    payload: ReserveCreate,
+async def create_reserve(
+    organization_id: Annotated[UUID, Form()],
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=240), Form()],
+    chantier: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=180), Form()],
+    location: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=240), Form()],
+    supervisor: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=180), Form()],
+    due_date: Annotated[date | None, Form()] = None,
+    photos: list[UploadFile] | None = File(default=None),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> ReserveResponse:
     if user.role not in CREATE_ROLES:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Votre rôle ne peut pas créer de réserve.")
-    organization = db.get(Organization, payload.organization_id)
-    if organization is None:
+    if db.get(Organization, organization_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entreprise introuvable.")
+    photo_payloads = await _read_photos(photos)
+    if not photo_payloads:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Ajoutez au moins une photo du défaut.")
 
     reserve = Reserve(
-        organization_id=payload.organization_id,
+        organization_id=organization_id,
         created_by_id=user.id,
-        title=payload.title.strip(),
-        chantier=payload.chantier.strip(),
-        location=payload.location.strip(),
-        supervisor=payload.supervisor.strip(),
-        due_date=payload.due_date,
+        title=title,
+        chantier=chantier,
+        location=location,
+        supervisor=supervisor,
+        due_date=due_date,
         status="a_traiter",
     )
     db.add(reserve)
-    db.commit()
+    db.flush()
+    _commit_with_photos(db, photo_payloads, reserve.id, user.id)
     return _reserve_response(db.scalar(_reserve_query().where(Reserve.id == reserve.id)))
 
 
@@ -154,22 +225,9 @@ async def add_reserve_update(
     clean_comment = comment.strip()
     if status_value == "a_valider" and not clean_comment:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Ajoutez un commentaire avant de déclarer la réserve levée.")
-    uploaded = photos or []
-    if len(uploaded) > MAX_PHOTOS_PER_UPDATE:
-        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Vous pouvez joindre au maximum cinq photos par mise à jour.")
-
-    photo_payloads: list[tuple[UploadFile, bytes, str, str]] = []
-    for photo in uploaded:
-        content_type = (photo.content_type or "").lower()
-        if content_type not in IMAGE_TYPES:
-            raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Formats acceptés : JPG, PNG et WEBP.")
-        data = await photo.read(MAX_PHOTO_BYTES + 1)
-        if len(data) > MAX_PHOTO_BYTES:
-            raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Chaque photo doit faire 10 Mo maximum.")
-        if not data:
-            continue
-        original_name = Path(photo.filename or "photo").name[:255]
-        photo_payloads.append((photo, data, content_type, original_name))
+    photo_payloads = await _read_photos(photos)
+    if status_value == "a_valider" and not photo_payloads:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Ajoutez au moins une photo après correction.")
 
     update = ReserveUpdate(
         reserve_id=reserve.id,
@@ -182,31 +240,7 @@ async def add_reserve_update(
     db.add(update)
     db.flush()
 
-    settings.upload_dir.mkdir(parents=True, exist_ok=True)
-    stored_paths: list[Path] = []
-    try:
-        for _upload, data, content_type, original_name in photo_payloads:
-            storage_name = f"{uuid4().hex}{IMAGE_TYPES[content_type]}"
-            stored_path = settings.upload_dir / storage_name
-            stored_path.write_bytes(data)
-            stored_paths.append(stored_path)
-            db.add(
-                ReservePhoto(
-                    reserve_id=reserve.id,
-                    update_id=update.id,
-                    uploaded_by_id=user.id,
-                    original_name=original_name,
-                    content_type=content_type,
-                    storage_name=storage_name,
-                )
-            )
-        db.commit()
-    except Exception:
-        db.rollback()
-        for stored_path in stored_paths:
-            stored_path.unlink(missing_ok=True)
-        raise
-
+    _commit_with_photos(db, photo_payloads, reserve.id, user.id, update.id)
     return _reserve_response(db.scalar(_reserve_query().where(Reserve.id == reserve.id)))
 
 

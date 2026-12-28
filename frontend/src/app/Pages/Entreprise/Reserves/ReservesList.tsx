@@ -5,28 +5,21 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  ImagePlus,
   MapPin,
   MessageSquare,
   Play,
   Send,
 } from "lucide-react";
+import { PhotoGroup, PhotoPicker, type ReservePhoto } from "../../Shared/ReservePhotos";
 import styles from "./ReservesList.module.css";
 
 type ReserveStatus = "a_traiter" | "en_cours" | "a_valider" | "levee";
-type ReservePhoto = {
-  id: string;
-  original_name: string;
-  content_type: string;
-  url: string;
-};
 type ReserveUpdate = {
   id: string;
   status: ReserveStatus;
   comment: string | null;
   author: string;
   created_at: string;
-  photos: ReservePhoto[];
 };
 type Reserve = {
   id: string;
@@ -248,6 +241,8 @@ export default function ReservesList() {
               </span>
             </div>
 
+            <PhotoGroup photos={reserve.photos} />
+
             {reserve.updates.length > 0 && (
               <div className={styles.updates}>
                 {reserve.updates.map((update) => (
@@ -265,21 +260,6 @@ export default function ReservesList() {
                         <MessageSquare size={14} />
                         {update.comment}
                       </p>
-                    )}
-                    {update.photos.length > 0 && (
-                      <div className={styles.photoLinks}>
-                        {update.photos.map((photo) => (
-                          <a
-                            href={photo.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            key={photo.id}
-                          >
-                            <img src={photo.url} alt={photo.original_name} />
-                            <span>{photo.original_name}</span>
-                          </a>
-                        ))}
-                      </div>
                     )}
                   </div>
                 ))}
@@ -322,28 +302,7 @@ export default function ReservesList() {
                     rows={3}
                   />
                 </label>
-                <label className={styles.fileButton}>
-                  <ImagePlus size={17} />
-                  Ajouter des photos
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    onChange={(event) =>
-                      setPhotos(
-                        Array.from(event.target.files ?? []).slice(0, 5),
-                      )
-                    }
-                  />
-                </label>
-                {photos.length > 0 && (
-                  <span className={styles.fileNames}>
-                    {photos.map((photo) => photo.name).join(" · ")}
-                  </span>
-                )}
-                <span className={styles.helper}>
-                  JPG, PNG ou WEBP · 5 photos maximum · 10 Mo par photo
-                </span>
+                <PhotoPicker label="Photos après correction (obligatoire)" photos={photos} onChange={setPhotos} disabled={saving} />
                 <div className={styles.formActions}>
                   <button
                     type="button"
@@ -355,7 +314,7 @@ export default function ReservesList() {
                   <button
                     type="button"
                     className={styles.actionButton}
-                    disabled={saving || !comment.trim()}
+                    disabled={saving || !comment.trim() || !photos.length}
                     onClick={() => void submitLift(reserve)}
                   >
                     <Send size={16} />
