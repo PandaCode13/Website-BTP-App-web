@@ -11,20 +11,20 @@
 }
 .eyebrow {
   color: #078679;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 1.15px;
 }
 .intro h2 {
   margin: 7px 0 5px;
   color: #1d2c23;
-  font-size: 20px;
+  font-size: 1.25rem;
   letter-spacing: -0.45px;
 }
 .intro p {
   margin: 0;
   color: #78847d;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .count {
@@ -33,7 +33,7 @@
   color: #087c71;
   background: #e9f5f2;
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .toolbar {
@@ -49,7 +49,7 @@
   display: grid;
   gap: 6px;
   color: #65756a;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .searchLabel {
@@ -64,7 +64,7 @@
   border: 1px solid #dfe8e2;
   border-radius: 8px;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .filterLabel select {
   min-width: 150px;
@@ -83,14 +83,14 @@
 }
 .id {
   color: #77877c;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
 .status {
   padding: 5px 9px;
   border-radius: 99px;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .a_traiter {
@@ -112,12 +112,12 @@
 .card h3 {
   margin: 13px 0 5px;
   color: #26372d;
-  font-size: 15px;
+  font-size: 1rem;
 }
 .site {
   margin: 0;
   color: #758179;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .details {
   display: flex;
@@ -132,7 +132,7 @@
   align-items: center;
   gap: 6px;
   color: #627068;
-  font-size: 11px;
+  font-size: 0.8125rem;
 }
 .actionButton {
   display: inline-flex;
@@ -147,7 +147,7 @@
   border: 0;
   border-radius: 8px;
   font: inherit;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -174,14 +174,14 @@
   align-items: center;
   gap: 6px;
   color: #748078;
-  font-size: 10px;
+  font-size: 0.75rem;
 }
 .update > p {
   display: flex;
   gap: 7px;
   margin: 9px 0 0;
   color: #34443a;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 .update > p svg {
@@ -200,7 +200,7 @@
   gap: 4px;
   width: 90px;
   color: #66746b;
-  font-size: 9px;
+  font-size: 0.75rem;
   text-decoration: none;
 }
 .photoLinks img {
@@ -224,7 +224,7 @@
   display: grid;
   gap: 6px;
   color: #425348;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .updateForm textarea {
@@ -236,7 +236,7 @@
   border: 1px solid #dce6df;
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .fileButton {
   display: inline-flex;
@@ -248,7 +248,7 @@
   background: #fff;
   border: 1px solid #cfe2d9;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -258,7 +258,7 @@
 .fileNames,
 .helper {
   color: #748078;
-  font-size: 10px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 .formActions {
@@ -278,7 +278,7 @@
   border: 1px solid #dfe7e2;
   border-radius: 8px;
   font: inherit;
-  font-size: 11px;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 .pending,
@@ -287,7 +287,7 @@
   align-items: center;
   gap: 7px;
   margin: 14px 0 0;
-  font-size: 11px;
+  font-size: 0.8125rem;
 }
 .pending {
   color: #684897;
@@ -301,7 +301,7 @@
   color: #a13b36;
   background: #fff1ef;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .empty {
   padding: 20px;
@@ -309,7 +309,7 @@
   background: #fff;
   border: 1px solid #e6ece8;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 @media (max-width: 560px) {
   .intro {
