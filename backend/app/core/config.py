@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "postgresql+psycopg://reserves:reserves@localhost:5433/reserves"
+    upload_dir: Path = BACKEND_DIR / "uploads"
     secret_key: SecretStr
     session_expire_minutes: int = Field(default=60, gt=0, le=1440)
     cookie_secure: bool = False

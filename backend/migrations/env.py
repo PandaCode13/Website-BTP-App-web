@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 
 from app.core.database import Base, engine
-from app.models import Organization, PasswordResetCode, User  # noqa: F401
+from app.models import Organization, PasswordResetCode, Reserve, ReservePhoto, ReserveUpdate, User  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

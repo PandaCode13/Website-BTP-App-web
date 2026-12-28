@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.routers.auth import router as auth_router
 from app.routers.password_reset import router as password_reset_router
+from app.routers.reserves import router as reserves_router
 
 app = FastAPI(
     title="Teknosure API",
@@ -11,6 +12,7 @@ app = FastAPI(
 
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(password_reset_router, prefix="/api/v1")
+app.include_router(reserves_router, prefix="/api/v1")
 
 
 @app.get("/", tags=["Système"])

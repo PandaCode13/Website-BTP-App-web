@@ -37,6 +37,8 @@ services:
       COOKIE_SECURE: "false"
     ports:
       - "8001:8000"
+    volumes:
+      - backend_uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -54,9 +56,10 @@ services:
       HOSTNAME: 0.0.0.0
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
-      - "3000:3000"
+      - "3001:3000"
     depends_on:
       - backend
 
 volumes:
   pgdata:
+  backend_uploads:
