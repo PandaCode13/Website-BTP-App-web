@@ -1,5 +1,5 @@
-import FeaturePage from "../../Shared/FeaturePage";
+import ReserveManager from "../../Shared/ReserveManager";
 
 export default function MaitreOeuvreReservesPage() {
-  return <FeaturePage title="Réserves" description="Créez et consultez les réserves associées à vos chantiers." />;
+  return <ReserveManager title="Réserves" description="Enregistrez les réserves de chantier et consultez les corrections transmises par les entreprises." />;
 }

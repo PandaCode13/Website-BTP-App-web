@@ -1,5 +1,5 @@
-import FeaturePage from "../../Shared/FeaturePage";
+import ReservesList from "./ReservesList";
 
 export default function EntrepriseReservesPage() {
-  return <FeaturePage title="Mes réserves" description="Consultez uniquement les réserves qui vous sont affectées, ajoutez des photos ou des commentaires, puis déclarez leur levée." />;
+  return <ReservesList />;
 }

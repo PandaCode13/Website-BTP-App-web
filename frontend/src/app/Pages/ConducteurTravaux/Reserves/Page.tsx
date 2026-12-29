@@ -1,5 +1,5 @@
-import FeaturePage from "../../Shared/FeaturePage";
+import ReserveManager from "../../Shared/ReserveManager";
 
 export default function ConducteurReservesPage() {
-  return <FeaturePage title="Réserves" description="Créez, affectez et suivez les réserves de vos chantiers." />;
+  return <ReserveManager title="Réserves" description="Créez une réserve, affectez-la à une entreprise et suivez les corrections depuis la base de données." />;
 }

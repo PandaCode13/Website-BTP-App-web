@@ -55,7 +55,7 @@
   align-items: center;
   gap: 11px;
   color: var(--ink);
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 750;
   letter-spacing: -.8px;
   text-decoration: none;
@@ -78,7 +78,7 @@
   align-items: center;
   gap: 8px;
   color: #64757b;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .headerNote svg { color: var(--teal); }
@@ -100,7 +100,7 @@
 .eyebrow,
 .cardEyebrow {
   color: var(--teal);
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 1.65px;
 }
@@ -120,7 +120,7 @@
   max-width: 410px;
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1.8;
 }
 
@@ -131,7 +131,7 @@
   gap: 11px;
   margin-top: 40px;
   color: #738187;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 
@@ -160,7 +160,7 @@
 .sessionState h2 {
   margin: 10px 0 7px;
   color: var(--ink);
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 650;
   letter-spacing: -.85px;
 }
@@ -169,7 +169,7 @@
 .sessionState > p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 
@@ -179,7 +179,7 @@
   display: block;
   margin: 0 0 8px;
   color: #30464f;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 
@@ -193,7 +193,7 @@
   color: var(--ink);
   background: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.9375rem;
   transition: border-color .16s ease, box-shadow .16s ease;
 }
 
@@ -202,7 +202,7 @@
 
 .passwordLabelRow { display: flex; justify-content: space-between; margin-top: 20px; }
 .passwordLabelRow .fieldLabel { margin-bottom: 8px; }
-.forgotLink { margin-bottom: 8px; color: var(--teal); font-size: 11px; font-weight: 650; text-decoration: none; }
+.forgotLink { margin-bottom: 8px; color: var(--teal); font-size: 0.8125rem; font-weight: 650; text-decoration: none; }
 .forgotLink:hover { text-decoration: underline; }
 
 .passwordWrap { position: relative; }
@@ -237,7 +237,7 @@
   color: #fff;
   background: var(--teal);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
   transition: background .16s ease, transform .16s ease;
@@ -253,7 +253,7 @@
   border-radius: 6px;
   color: #a13c31;
   background: #fff6f4;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
@@ -264,7 +264,7 @@
   border-radius: 6px;
   color: #26714a;
   background: #f2fbf5;
-  font-size: 12px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
@@ -275,7 +275,7 @@
   gap: 7px;
   margin-top: 24px;
   color: #849196;
-  font-size: 11px;
+  font-size: 0.8125rem;
 }
 
 .cardFoot svg { color: var(--teal); }
@@ -287,7 +287,7 @@
   justify-content: center;
   gap: 11px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .spinner { animation: spin 1s linear infinite; }
@@ -306,7 +306,7 @@
   background: #eaf5f2;
 }
 
-.sessionState h2 { font-size: 23px; }
+.sessionState h2 { font-size: 1.4375rem; }
 .sessionEmail { margin-top: 0 !important; }
 
 .sessionOrganization {
@@ -319,10 +319,10 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fafcfb;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
-.sessionOrganization span { color: var(--muted); font-size: 12px; }
+.sessionOrganization span { color: var(--muted); font-size: 0.875rem; }
 
 .footer {
   display: flex;
@@ -331,7 +331,7 @@
   justify-content: space-between;
   border-top: 1px solid rgba(23, 43, 53, .08);
   color: #8a969a;
-  font-size: 11px;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 850px) {
@@ -346,12 +346,26 @@
 @media (max-width: 520px) {
   .page { padding: 0 20px; }
   .header { min-height: 74px; }
-  .brand { font-size: 19px; }
-  .headerNote { font-size: 11px; }
+  .brand { font-size: 1.1875rem; }
+  .headerNote { font-size: 0.8125rem; }
   .content { gap: 29px; padding: 42px 0 48px; }
   .intro h1 { letter-spacing: -1.7px; }
-  .intro > p { font-size: 14px; }
+  .intro > p { font-size: 1rem; }
   .card { padding: 29px 22px 23px; }
   .footer { min-height: 54px; }
   .footer span:last-child { display: none; }
+}
+
+/* Fenêtre peu haute : portable ou zoom du navigateur élevé. */
+@media (min-width: 851px) and (max-height: 800px) {
+  .header { min-height: 60px; }
+  .content { gap: clamp(40px, 7vw, 100px); padding: 20px 0; }
+  .intro h1 { margin: 12px 0; font-size: clamp(32px, 3.6vw, 44px); letter-spacing: -1.8px; }
+  .trustLine { margin-top: 22px; }
+  .card { padding: 24px 30px 18px; }
+  .form { margin-top: 18px; }
+  .passwordLabelRow { margin-top: 14px; }
+  .submitButton { margin-top: 18px; }
+  .cardFoot { margin-top: 15px; }
+  .footer { min-height: 42px; }
 }
